@@ -1,0 +1,10 @@
+streamlit
+nest-asyncio
+pinecone
+langchain-google-genai
+langchain
+langchain-pinecone
+langchain-community
+sentence-transformers
+huggingface-hub
+google-generativeai
