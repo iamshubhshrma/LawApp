@@ -1,18 +1,3 @@
----
-title: LawApp
-emoji: 🚀
-colorFrom: red
-colorTo: red
-sdk: docker
-app_port: 8501
-tags:
-- streamlit
-pinned: false
-short_description: legal agent for the citizen of India
-license: apache-2.0
-app_file: lawApp.py
----
-
 # ⚖️ LawApp — Legal Aid RAG Agent
 
 LawApp is a Retrieval-Augmented Generation (RAG) chatbot that answers legal questions for citizens of India, grounded strictly in the **Constitution of India** and the **Bharatiya Nyaya Sanhita (BNS)**. It combines a Google Gemini LLM with a Pinecone vector store of legal documents, orchestrated as a stateful tool-using agent built on LangChain / LangGraph, and served through a Streamlit chat interface.
