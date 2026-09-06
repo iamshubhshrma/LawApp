@@ -7,7 +7,7 @@ sdk: docker
 app_port: 8501
 pinned: false
 license: apache-2.0
-short_description: Legal RAG agent grounded in the Constitution of India and the BNS
+short_description: Legal RAG agent for the Constitution of India and the BNS
 ---
 
 # ⚖️ LawApp — Legal Aid RAG Agent
