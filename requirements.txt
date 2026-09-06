@@ -3,23 +3,26 @@
 # Generation runs on Groq. The Gemini dependency is retained below, commented
 # out, so the provider can be switched back alongside src/config.py.
 #
-# Pinned to major versions on purpose: this project imports `langchain.agents.
-# create_agent` and `langchain.messages`, which are LangChain 1.x paths. An
-# unpinned install that resolved to 0.3.x used to fail at import time.
+# Floors are the versions this project is actually built and evaluated against,
+# not the newest on PyPI. An earlier set of aspirational floors broke the
+# deployment: langchain-groq<1 and langchain-huggingface<1 both require
+# langchain-core<1.0, which cannot coexist with the langchain 1.x paths this
+# code imports. Every pin below was checked with a resolver dry run against
+# Python 3.13 before being committed.
 #
 # Ingestion needs one extra package - see requirements-ingest.txt.
 
-streamlit>=1.61,<2
+streamlit>=1.48.1,<2
 
-langchain>=1.3,<2
-langchain-core>=1.5,<2
-langgraph>=1.2,<2
-langchain-groq>=0.3,<1
+langchain>=1.2.9,<2
+langchain-core>=1.4.7,<2
+langgraph>=1.0.8,<2
+langchain-groq>=1.1.3,<2
 langchain-pinecone>=0.2.13,<0.3
-langchain-huggingface>=1.2,<2
+langchain-huggingface>=1.2.2,<2
+
+sentence-transformers>=5.1.0,<6
+pinecone>=7.3.0,<8
 
 # --- Gemini (previous provider), kept for reuse ---
 # langchain-google-genai>=4.3,<5
-
-sentence-transformers>=6.0,<7
-pinecone>=9.1,<10
