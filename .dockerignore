@@ -1,0 +1,12 @@
+.git
+.gitattributes
+.gitignore
+data/
+eval/
+*.md
+!README.md
+requirements-ingest.txt
+__pycache__/
+*.py[cod]
+.venv/
+.streamlit/secrets.toml

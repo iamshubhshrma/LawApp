@@ -1,0 +1,41 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": 384,
+  "embedding_metric": "cosine",
+  "query_instruction": "Represent this sentence for searching relevant passages: ",
+  "passage_instruction": "",
+  "normalize_embeddings": true,
+  "max_chunk_chars": 1200,
+  "chunk_overlap_chars": 150,
+  "index_name": "lawapp-data",
+  "counts": {
+    "constitution": 729,
+    "bns": 633,
+    "total": 1362
+  },
+  "ingested_at": "2026-09-06T09:33:03.812573+00:00",
+  "validation": {
+    "constitution": {
+      "rows_read": 463,
+      "units": 463,
+      "titles_extracted": 463,
+      "errors": 0,
+      "warnings": 2,
+      "id_conflicts": [],
+      "conflict_policy": "trust-text"
+    },
+    "bns": {
+      "rows_read": 358,
+      "units": 358,
+      "titles_extracted": 342,
+      "errors": 3,
+      "warnings": 1,
+      "id_conflicts": [
+        "126->1256",
+        "179->178",
+        "178->179"
+      ],
+      "conflict_policy": "trust-text"
+    }
+  }
+}

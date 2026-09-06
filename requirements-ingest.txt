@@ -1,0 +1,8 @@
+# Ingestion-only extras. Kept out of requirements.txt so the deployed Space
+# image does not carry a PDF parser it never uses.
+-r requirements.txt
+
+pypdf>=6.16,<7
+
+# Rendering the evaluation report (python -m eval.report).
+reportlab>=4.0,<6

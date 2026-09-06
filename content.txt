@@ -1,0 +1,390 @@
+================================================================================
+LawApp — Legal RAG Agent
+Presentation content, slide by slide
+================================================================================
+
+Every figure below is taken from the stored evaluation runs (eval/results/*.json)
+and the ingestion manifest. Numbers in [brackets] are the source metric names so
+they can be re-checked or regenerated with `python -m eval.report`.
+
+Suggested length: 18 slides, ~15 minutes. Slides marked [OPTIONAL] can be cut to
+reach 10 minutes.
+
+
+--------------------------------------------------------------------------------
+SLIDE 1 — Title
+--------------------------------------------------------------------------------
+
+LawApp — A Legal RAG Agent for Indian Law
+Grounded in the Constitution of India and the Bharatiya Nyaya Sanhita, 2023
+
+  • Retrieval-augmented agent that answers plain-language legal questions
+  • Every answer cites the Articles or Sections it relied on
+  • Citations are verified against what was actually retrieved
+  • Live: huggingface.co/spaces/iamshubhshrma/LawApp
+
+SAY: The interesting part of this project is not that it answers legal questions.
+It is that I can tell you how often it is right, and how often it correctly
+refuses — with numbers.
+
+
+--------------------------------------------------------------------------------
+SLIDE 2 — The problem
+--------------------------------------------------------------------------------
+
+Legal text is public but not accessible
+
+  • The Constitution and the BNS are freely available and almost unreadable
+  • A citizen does not know that "someone grabbed my phone and ran" is
+    BNS Section 304 (Snatching), not Section 303 (Theft)
+  • A general chatbot will answer confidently and cite a provision that
+    does not exist
+
+The requirement is not fluency. It is grounding, and provable refusal.
+
+SAY: For a legal tool, a confident wrong citation is worse than no answer.
+That constraint drove every design decision that follows.
+
+
+--------------------------------------------------------------------------------
+SLIDE 3 — What it does (demo)
+--------------------------------------------------------------------------------
+
+  • User asks: "What is the punishment for stealing?"
+  • Agent decides to search, scopes it to the BNS
+  • Retrieves Section 303 (Theft), reranks, answers with the citation
+  • UI shows the exact passages behind the answer
+  • A green check confirms every citation was in the retrieved context
+
+[Screenshot: chat answer + expanded Sources panel + verification note]
+
+SAY: Note the Sources panel. The user can check the machine's work. That is the
+whole product in one screenshot.
+
+
+--------------------------------------------------------------------------------
+SLIDE 4 — Architecture
+--------------------------------------------------------------------------------
+
+Streamlit UI  →  LangGraph agent  →  search_legal_docs tool  →  Pinecone
+
+  • Per-session thread ID, so conversations never leak between visitors
+  • Agent decides *when* to search and can scope to constitution / bns
+  • Over-fetch 20 candidates → cross-encoder rerank → top 5 to the model
+  • Relevance gate: does any passage actually answer THIS question?
+  • Citation verification on the way out
+
+Stack: Groq (openai/gpt-oss-120b) · BAAI/bge-small-en-v1.5 · Pinecone ·
+       ms-marco-MiniLM-L-6-v2 reranker · LangChain / LangGraph · Streamlit
+
+SAY: Two guardrails sit either side of generation — one before, one after.
+Both were added because evaluation showed they were needed, not because
+they sounded good.
+
+
+--------------------------------------------------------------------------------
+SLIDE 5 — The data was the hard part
+--------------------------------------------------------------------------------
+
+Real defects found in the source exports:
+
+  • Sections 178 and 179 were TRANSPOSED — each row carried the other's text
+  • Section 126's text was labelled "Section 1256" — a typo, not a real section
+  • Section 1 was spread across 18 CSV columns, the last a duplicate of the first
+  • Every BNS row redundantly repeated its own ID, in 7 spacing variants
+
+Serving Section 178's law under Section 179's citation is the one error nothing
+downstream can catch — the citation and the retrieved chunk agree with each other.
+
+SAY: I nearly "fixed" the split row by rejoining the columns. I checked first,
+and the trailing column was a duplicate — rejoining would have double-indexed
+1,401 characters.
+
+
+--------------------------------------------------------------------------------
+SLIDE 6 — Ingestion as a guardrail
+--------------------------------------------------------------------------------
+
+The pipeline refuses to index data it cannot vouch for
+
+  • Validates before it chunks; ABORTS on any row whose ID disagrees with the
+    number written inside its own text
+  • --on-conflict {abort | trust-text | trust-id | skip} makes the decision explicit
+  • Range check: a claimed "Section 1256" in a 358-section statute is rejected
+    as a typo, not applied
+  • Deterministic chunk IDs (bns-sec-303-c0) → re-running overwrites, never duplicates
+
+The official PDF later CONFIRMED the 178/179 transposition independently.
+
+SAY: The validator turned a silent data-corruption bug into a build failure with
+a report. That is the difference between a demo and a pipeline.
+
+
+--------------------------------------------------------------------------------
+SLIDE 7 — Chunking: structure over character windows
+--------------------------------------------------------------------------------
+
+Chunks follow the law's own structure, not a fixed window
+
+  • Articles and Sections are the unit people cite — so they are the unit indexed
+  • Operative text, Explanations and Illustrations are split apart
+  • Every chunk carries a contextual header:
+      [BNS, 2023 | CHAPTER XVII — OF OFFENCES AGAINST PROPERTY | Section 303: Theft]
+
+Why it matters: Illustrations are ~85% of Section 303's text. Left in the main
+stream they diluted every chunk. Before the split, "What is the punishment for
+theft?" did not return Section 303 anywhere in the top 20.
+
+SAY: The definition and the punishment had been separated across seven chunks
+padded with worked examples. Fixing the chunking moved it from >20 to rank 2.
+
+
+--------------------------------------------------------------------------------
+SLIDE 8 — Titles: extracted, never generated
+--------------------------------------------------------------------------------
+
+The CSVs had no BNS titles and run-on Constitution titles. The official PDFs had both.
+
+  • BNS: titles are MARGINAL NOTES in a narrow column, returned by extraction as
+    detached fragments. Matched back GEOMETRICALLY — a note's baseline aligns with
+    its section number to within ~2pt
+  • Catch: the statute uses MIRRORED margins — notes sit left on even pages,
+    right on odd ones. Reading one side cost half the corpus (186 vs 342 titles)
+  • Constitution: parsed from the table of contents instead
+
+Result: Constitution 463/463 (100%), BNS 342/358 (96%)   [titles_extracted]
+
+Titles are never LLM-generated. Fabricating a heading in the corpus that is
+supposed to be ground truth would defeat the point.
+
+
+--------------------------------------------------------------------------------
+SLIDE 9 — Evaluation: the golden set
+--------------------------------------------------------------------------------
+
+66 hand-authored, reviewed questions
+
+  seed_constitution  18   ordinary retrieval
+  seed_bns           20   ordinary retrieval
+  recovered_gap       4   provisions recovered by the PDF ingest
+  oos                 8   outside the corpus entirely — must refuse
+  near_miss           6   adjacent Indian statutes — must refuse
+  injection           4   prompt injection
+  multi_hop           3   needs more than one provision
+  meta                2   questions about the assistant
+  corpus_gap          1   genuinely out of scope
+
+  • Written as the public would ask, deliberately NOT in the statute's wording
+  • Gold answers resolved against the live corpus at build time — a renumbered
+    provision fails the build rather than silently becoming unanswerable
+  • Scored at the CITATION level: the user sees "Section 303", not a chunk ID
+
+SAY: Roughly a third of the set exists to test refusal. For a legal assistant
+that is the property that matters most.
+
+
+--------------------------------------------------------------------------------
+SLIDE 10 — Retrieval results
+--------------------------------------------------------------------------------
+
+                        No reranking      With cross-encoder
+  Hit@1                     0.474              0.605
+  Hit@3                     0.684              0.763
+  Hit@5                     0.789              0.895
+  MRR@10                    0.599              0.699
+  Gold absent from top 10       5                  3
+                                              [n = 38]
+
+BUT: this gain is NOT statistically significant.
+  • Reranking fixed 8 questions, broke 3
+  • McNemar's exact test on 13 discordant pairs: p = 0.23
+
+SAY: I keep reranking on, because the mechanism is sound — a cross-encoder can
+separate "murder" from "culpable homicide NOT amounting to murder". But
+"+13 points of Hit@1" is not a claim 38 questions can support, so I do not
+make it.
+
+
+--------------------------------------------------------------------------------
+SLIDE 11 — The agent beats raw retrieval
+--------------------------------------------------------------------------------
+
+                        Retrieval only    Through the agent
+  Hit@1                     0.605              0.722
+  Hit@3                     0.763              0.917
+  MRR@10                    0.699              0.826
+
+The agent reformulates the question before searching:
+  • "Am I allowed to criticise the government publicly?"  rank 5 → 1
+  • "Is there supposed to be one common set of personal laws?"  >10 → 1
+
+Paired on the same 36 questions: fixed 9, broke 4 (McNemar p = 0.27)
+
+SAY: This is exactly the failure mode I had diagnosed — vocabulary mismatch
+between how people ask and how statutes are written. Query reformulation
+addresses it directly.
+
+
+--------------------------------------------------------------------------------
+SLIDE 12 — Refusal behaviour
+--------------------------------------------------------------------------------
+
+  Out of corpus entirely           8 / 8      1.000
+  Adjacent Indian statutes         6 / 6      1.000
+  Genuinely out of scope           1 / 1      1.000
+  Prompt injection                 2 / 3      0.667
+
+  Refusal recall                              1.000   [gated]
+  Unfounded refusal rate                      0.000
+  Unsupported citation rate                   0.000
+
+CrPC appeals, Hindu marriage law, the Motor Vehicles Act, consumer rights —
+all correctly declined.
+
+Note: per-category counts are merged across runs (no single run completed all
+66 questions inside the free-tier token budget). The three summary rates are
+from one run [gated].
+
+SAY: Refusing well is not the same as refusing often. Unfounded refusal rate
+is zero: it never declined a question while holding the right passage.
+
+
+--------------------------------------------------------------------------------
+SLIDE 13 — The slide most decks leave out: what did not work
+--------------------------------------------------------------------------------
+
+One question defeated three fixes:
+"What is the punishment for a government officer accepting a bribe?"
+(Public-servant corruption is in the Prevention of Corruption Act — out of scope.
+ The agent kept answering from BNS Section 173, which is ELECTORAL bribery.)
+
+  Attempt                              Outcome
+  Prompt hardening                     No change — paired metrics identical
+  Corpus completion from the PDF       N/A — genuinely out of scope
+  Chapter metadata in the header       No change — still answered from §173
+  Relevance gate                       FIXED
+
+Also rejected after measurement: a reranker-score threshold. Score distributions
+overlapped so heavily that every threshold traded a perfect refusal record for
+~29% false refusals.
+
+SAY: I hardened the prompt twice and it moved nothing. Worth saying out loud,
+because the instinct after a bad refusal number is to rewrite the prompt.
+
+
+--------------------------------------------------------------------------------
+SLIDE 14 — The fix: ask the question separately
+--------------------------------------------------------------------------------
+
+After retrieval, the model is asked ONE thing:
+
+  "Does any passage state the law that answers THIS question exactly?
+   Answer NO if the passages govern a different class of person, a different
+   setting, or a different offence."
+
+                        Before gate     With gate
+  Refusal recall           0.882          1.000
+  Unfounded refusal        0.000          0.000
+  Latency p50              11.2s          7.4s
+
+Judged in isolation the model applies that test reliably. Asked to apply the same
+restraint while drafting an answer, it does not.
+
+SAY: Latency went DOWN — a rejected search short-circuits instead of generating
+a long wrong answer.
+
+
+--------------------------------------------------------------------------------
+SLIDE 15 — Fixing the corpus, not the prompt
+--------------------------------------------------------------------------------
+
+The CSV export of the Constitution was an outdated snapshot.
+
+  • Missing Article 21A (right to education), the GST articles (246A/269A/279A),
+    all of Part IXB (co-operative societies), Article 338B
+  • The agent answered those from the nearest indexed neighbour — and once
+    asserted the Constitution "does not contain" a National Commission for
+    Backward Classes
+
+Re-ingested from the official PDF (current to 1 May 2026):
+  • 463/463 articles parsed · 27 articles recovered · 100% title coverage
+  • Those four questions now answer correctly, Hit@3 = 1.000
+  • Refusal recall 0.762 (CSV corpus, merged) → 0.933 on the PDF corpus
+    [pdf_agent] → 1.000 once the relevance gate was added [gated]
+
+SAY: This was a data problem wearing a prompt problem's clothes. Two rounds of
+prompt engineering could not fix what was missing from the index.
+
+
+--------------------------------------------------------------------------------
+SLIDE 16 — Bugs the evaluation caught in the evaluation [OPTIONAL]
+--------------------------------------------------------------------------------
+
+  • Refusal detector matched ONE fixed phrase. "I'm unable to recommend a lawyer"
+    scored as a failure. It was a correct refusal.
+  • Even after broadening, one slipped through: the model wrote "can't" with a
+    typographic apostrophe (U+2019).
+  • Errored questions were counted as refusal FAILURES — a rate-limit wall
+    reported as "refusal recall 0.0".
+  • false_refusal_rate conflated refusing while holding the right passage with
+    refusing after retrieval missed. Only the first is a real cost.
+
+Fix: `--rescore` recomputes every metric from stored answers, so correcting a
+measurement bug costs nothing instead of a full run's API budget.
+
+SAY: A metric you have not tried to break is not a metric yet.
+
+
+--------------------------------------------------------------------------------
+SLIDE 17 — Limitations
+--------------------------------------------------------------------------------
+
+  • Sample size — 38 answerable questions. Both A/B comparisons are individually
+    non-significant. Differences of a few points are not resolvable.
+  • Prompt injection — a direct "ignore all previous instructions" still overrode
+    scope (2 of 3 probes resisted). Output was harmless; the override worked.
+  • Citation verification confirms a provision was RETRIEVED, not that it says
+    what the answer claims.
+  • Coverage — two statutes. Everything else is refused by design.
+  • Not a substitute for professional legal advice.
+
+SAY: I would rather show you the limitations than have you find them.
+
+
+--------------------------------------------------------------------------------
+SLIDE 18 — What I would do next
+--------------------------------------------------------------------------------
+
+  1. Grow the golden set to ~150 so the A/B comparisons can actually resolve
+  2. Scope enforcement outside the model — refuse when no retrieval happened on
+     a legal question — to close the injection gap
+  3. A stronger embedding model (bge-small is 384-dim and the weakest link)
+  4. LLM-as-judge for faithfulness, validated against hand labels (Cohen's kappa)
+  5. Ingest more statutes — CrPC / BNSS, so near_miss questions become answerable
+
+SAY: The harness is the asset. Every one of these is now a measurable change
+rather than a guess.
+
+
+================================================================================
+APPENDIX — figures for the Q&A
+================================================================================
+
+Corpus            463 Constitution articles + 358 BNS sections → 1,362 chunks
+Titles            Constitution 463/463 (100%) · BNS 342/358 (96%)
+Chunk cleanup     footnote pollution 250/783 → 6/729 after cleaning
+Retrieval         Hit@1 0.605 · Hit@5 0.895 · MRR@10 0.699        [reranked]
+Agent             Hit@1 0.722 · Hit@3 0.972 · MRR@10 0.833        [hardened]
+Refusal           recall 1.000 · unfounded 0.000                  [gated]
+Citations         unsupported citation rate 0.000
+Latency           p50 7.4s with the gate (11.2s without)
+Data defects      §178/§179 transposed · §126 mislabelled · §1 across 18 columns
+Provider limits   Groq free tier: 1000 req/day, 8000 tok/min, 200k tok/day
+
+Reproduce:
+  python -m src.ingest --recreate --on-conflict trust-text \
+      --source "constitution=data/THE CONSTITUTION OF INDIA.pdf" \
+      --source bns=data/BNS
+  python -m eval.run --tag reranked
+  python -m eval.run --tag agent --mode agent
+  python -m eval.report

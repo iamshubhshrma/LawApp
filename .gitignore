@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Source legal documents and derived chunk dumps.
+# Regenerate with: python -m src.ingest --source ...
+data/*
+!data/README.md
+!data/ingest_manifest.json
+# Titles extracted from the official PDFs: small, derived, and worth tracking so
+# the corpus is reproducible without redistributing the source statutes.
+!data/titles/
+!data/titles/*.json
+
+# Evaluation run outputs (the golden set itself IS tracked).
+eval/results/
