@@ -1,0 +1,170 @@
+<svg width="1440" height="1210" viewBox="0 0 1440 1210" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.16"/>
+    </filter>
+    <marker id="tip" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 L3.5,6 z" fill="#3f3f46"/>
+    </marker>
+    <marker id="tipL" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 L3.5,6 z" fill="#a1a1aa"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="1210" fill="#ffffff"/>
+  <rect width="1440" height="1210" fill="#fafafa"/>
+
+  <!-- Title -->
+  <text x="720" y="46" text-anchor="middle" font-size="30" font-weight="700" fill="#18181b">LawApp — Legal RAG Agent</text>
+  <text x="720" y="72" text-anchor="middle" font-size="14" fill="#52525b">Constitution of India · Bharatiya Nyaya Sanhita 2023 — grounded answers with verified citations</text>
+
+  <!-- Section labels -->
+  <text x="45" y="112" font-size="12" font-weight="700" fill="#71717a" letter-spacing="1.2">INGESTION · OFFLINE</text>
+  <text x="405" y="330" font-size="12" font-weight="700" fill="#71717a" letter-spacing="1.2">SERVING · ONE REQUEST</text>
+  <line x1="40" y1="284" x2="1080" y2="284" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <!-- ===== CONNECTORS (behind boxes) ===== -->
+  <g fill="none" stroke="#3f3f46" stroke-width="2.4" stroke-linejoin="miter">
+    <!-- ingestion chain -->
+    <polyline points="295,164 400,164" marker-end="url(#tip)"/>
+    <polyline points="640,164 735,164" marker-end="url(#tip)"/>
+    <polyline points="1025,164 1115,164" marker-end="url(#tip)"/>
+    <!-- embeddings down into Pinecone -->
+    <polyline points="1230,198 1230,620" marker-end="url(#tip)"/>
+    <!-- Pinecone <-> retrieval -->
+    <polyline points="1105,668 785,668" marker-end="url(#tip)" marker-start="url(#tip)"/>
+    <!-- serving spine -->
+    <polyline points="600,407 600,440" marker-end="url(#tip)"/>
+    <polyline points="600,508 600,534" marker-end="url(#tip)"/>
+    <polyline points="600,602 600,630" marker-end="url(#tip)"/>
+    <polyline points="600,706 600,734" marker-end="url(#tip)"/>
+    <polyline points="600,810 600,834" marker-end="url(#tip)"/>
+    <polyline points="600,910 600,934" marker-end="url(#tip)"/>
+    <polyline points="600,1010 600,1039" marker-end="url(#tip)"/>
+  </g>
+
+  <!-- secondary / dashed connectors -->
+  <g fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linejoin="miter" stroke-dasharray="7 4">
+    <!-- evaluation replays questions into the same entry point -->
+    <polyline points="195,560 195,380 495,380" marker-end="url(#tipL)"/>
+    <!-- gate declines -> a no-match signal the model turns into a refusal -->
+    <polyline points="795,772 872,772 872,872 785,872" marker-end="url(#tipL)"/>
+  </g>
+
+  <!-- ===== INGESTION BAND ===== -->
+  <g filter="url(#sh)">
+    <rect x="45" y="130" width="250" height="68" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="400" y="130" width="240" height="68" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="735" y="130" width="290" height="68" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="1115" y="130" width="230" height="68" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+  </g>
+  <text x="170" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Source statutes</text>
+  <text x="170" y="179" text-anchor="middle" font-size="11" fill="#52525b">4 CSV exports · 2 official PDFs</text>
+  <text x="520" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Validation gate</text>
+  <text x="520" y="179" text-anchor="middle" font-size="11" fill="#52525b">id vs text conflicts · dedupe</text>
+  <text x="880" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Structure-aware chunker</text>
+  <text x="880" y="179" text-anchor="middle" font-size="11" fill="#52525b">Articles/Sections · illustrations split</text>
+  <text x="1230" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">BGE-small embeddings</text>
+  <text x="1230" y="179" text-anchor="middle" font-size="11" fill="#52525b">384-d · normalised</text>
+
+  <text x="1215" y="404" text-anchor="end" font-size="11" fill="#71717a">upsert · deterministic ids</text>
+
+  <!-- ===== VECTOR STORE ===== -->
+  <g filter="url(#sh)">
+    <rect x="1105" y="620" width="250" height="96" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+  </g>
+  <text x="1230" y="650" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Pinecone · lawapp-data</text>
+  <text x="1230" y="672" text-anchor="middle" font-size="11" fill="#52525b">1,362 chunks · cosine</text>
+  <text x="1230" y="691" text-anchor="middle" font-size="11" fill="#52525b">citation metadata on</text>
+  <text x="1230" y="706" text-anchor="middle" font-size="11" fill="#52525b">every chunk</text>
+
+  <text x="945" y="656" text-anchor="middle" font-size="11" fill="#71717a">query · top-k passages</text>
+
+  <!-- ===== SERVING SPINE ===== -->
+  <g filter="url(#sh)">
+    <rect x="495" y="353" width="210" height="54" rx="6" fill="#27272a"/>
+    <rect x="465" y="440" width="270" height="68" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="430" y="534" width="340" height="68" rx="6" fill="#52525b"/>
+    <rect x="415" y="630" width="370" height="76" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="405" y="734" width="390" height="76" rx="6" fill="#3f3f46"/>
+    <rect x="415" y="834" width="370" height="76" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+    <rect x="405" y="934" width="390" height="76" rx="6" fill="#3f3f46"/>
+    <rect x="455" y="1039" width="290" height="54" rx="6" fill="#27272a"/>
+  </g>
+
+  <text x="600" y="386" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">User question</text>
+
+  <text x="600" y="468" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Streamlit UI</text>
+  <text x="600" y="489" text-anchor="middle" font-size="11" fill="#52525b">per-session thread id</text>
+
+  <text x="600" y="562" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">LangGraph agent</text>
+  <text x="600" y="583" text-anchor="middle" font-size="11" fill="#e4e4e7">decides when and what to search</text>
+
+  <text x="600" y="662" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">search_legal_docs</text>
+  <text x="600" y="683" text-anchor="middle" font-size="11" fill="#52525b">source filter · fetch 20</text>
+  <text x="600" y="698" text-anchor="middle" font-size="11" fill="#52525b">cross-encoder rerank to 5</text>
+
+  <text x="600" y="766" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Relevance gate</text>
+  <text x="600" y="787" text-anchor="middle" font-size="11" fill="#e4e4e7">do these passages answer THIS question?</text>
+  <text x="612" y="826" font-size="11" fill="#71717a">passages</text>
+
+  <text x="600" y="866" text-anchor="middle" font-size="16" font-weight="700" fill="#18181b">Groq · gpt-oss-120b</text>
+  <text x="600" y="887" text-anchor="middle" font-size="11" fill="#52525b">answers only from retrieved passages</text>
+
+  <text x="600" y="966" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Citation verification</text>
+  <text x="600" y="987" text-anchor="middle" font-size="11" fill="#e4e4e7">every cited provision must be retrieved</text>
+
+  <text x="600" y="1072" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Answer + cited passages</text>
+
+  <text x="884" y="800" font-size="11" fill="#71717a">no match → refuse</text>
+
+  <!-- ===== EVALUATION PANEL ===== -->
+  <g filter="url(#sh)">
+    <rect x="45" y="560" width="300" height="350" rx="6" fill="#ffffff" stroke="#a1a1aa" stroke-width="2"/>
+  </g>
+  <text x="65" y="592" font-size="15" font-weight="700" fill="#18181b">Evaluation harness</text>
+  <text x="65" y="612" font-size="11" fill="#71717a">deterministic · no LLM judge</text>
+  <line x1="65" y1="628" x2="325" y2="628" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <text x="65" y="652" font-size="11" fill="#52525b">66 golden questions</text>
+  <text x="65" y="670" font-size="11" fill="#52525b">hand-authored and reviewed</text>
+  <line x1="65" y1="686" x2="325" y2="686" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <text x="65" y="710" font-size="11" fill="#52525b">Hit@1</text>
+  <text x="325" y="710" text-anchor="end" font-size="11" font-weight="700" fill="#18181b">0.722</text>
+  <text x="65" y="732" font-size="11" fill="#52525b">Hit@3</text>
+  <text x="325" y="732" text-anchor="end" font-size="11" font-weight="700" fill="#18181b">0.972</text>
+  <text x="65" y="754" font-size="11" fill="#52525b">Refusal recall</text>
+  <text x="325" y="754" text-anchor="end" font-size="11" font-weight="700" fill="#18181b">1.000</text>
+  <text x="65" y="776" font-size="11" fill="#52525b">Unfounded refusals</text>
+  <text x="325" y="776" text-anchor="end" font-size="11" font-weight="700" fill="#18181b">0.000</text>
+  <text x="65" y="798" font-size="11" fill="#52525b">Unsupported citations</text>
+  <text x="325" y="798" text-anchor="end" font-size="11" font-weight="700" fill="#18181b">0.000</text>
+  <line x1="65" y1="816" x2="325" y2="816" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <text x="65" y="840" font-size="11" fill="#52525b">out-of-corpus refused 8/8</text>
+  <text x="65" y="858" font-size="11" fill="#52525b">adjacent statutes refused 6/6</text>
+  <text x="65" y="876" font-size="11" fill="#52525b">rescoring costs no API calls</text>
+  <text x="65" y="896" font-size="11" font-style="italic" fill="#71717a">n = 38 answerable questions</text>
+
+  <text x="352" y="370" font-size="11" fill="#71717a">replays the golden set</text>
+
+  <!-- ===== FOOTER LEGEND ===== -->
+  <line x1="45" y1="1128" x2="1395" y2="1128" stroke="#d4d4d8" stroke-width="1.5"/>
+
+  <rect x="45" y="1152" width="14" height="14" rx="3" fill="#27272a"/>
+  <text x="68" y="1158" font-size="12" font-weight="700" fill="#18181b">Entry / exit</text>
+  <text x="68" y="1176" font-size="11" fill="#71717a">the question in, the cited answer out</text>
+
+  <rect x="390" y="1152" width="14" height="14" rx="3" fill="#3f3f46"/>
+  <text x="413" y="1158" font-size="12" font-weight="700" fill="#18181b">Guardrail</text>
+  <text x="413" y="1176" font-size="11" fill="#71717a">refuses, or proves the citation</text>
+
+  <rect x="735" y="1152" width="14" height="14" rx="3" fill="#52525b"/>
+  <text x="758" y="1158" font-size="12" font-weight="700" fill="#18181b">Control</text>
+  <text x="758" y="1176" font-size="11" fill="#71717a">agent chooses whether to search</text>
+
+  <rect x="1080" y="1152" width="14" height="14" rx="3" fill="#ffffff" stroke="#71717a" stroke-width="2"/>
+  <text x="1103" y="1158" font-size="12" font-weight="700" fill="#18181b">Component</text>
+  <text x="1103" y="1176" font-size="11" fill="#71717a">pipeline stage or service</text>
+</svg>
