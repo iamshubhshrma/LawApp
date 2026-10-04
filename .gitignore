@@ -229,3 +229,11 @@ data/*
 
 # Evaluation run outputs (the golden set itself IS tracked).
 eval/results/
+
+# Report deliverables and the submission template. Regenerate the report with
+# the build script; the template is a reference document, not project source.
+*.doc
+*.docx
+
+# Windows "downloaded from the internet" alternate data streams.
+*:Zone.Identifier
